@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/portfolio';
+
+interface Section {
+  label: string;
+  title: string;
+  paragraphs: string[];
+}
+interface GalleryItem { src: string; label: string; }
+interface Props {
+  title: string;
+  category: string;
+  description: string;
+  cover: string;
+  coverAlt: string;
+  stack: string[];
+  status: string;
+  role: string;
+  platform: string;
+  sections: Section[];
+  gallery: GalleryItem[];
+  liveUrl?: string;
+  liveLabel?: string;
+}
+const props = Astro.props;
+const metaTitle = `${props.title} - Case Study | Ali Hassan`;
+const base = import.meta.env.BASE_URL;
+const withBase = (path: string) => `${base}${path.replace(/^\//, '')}`;
+---
+
+<BaseLayout title={metaTitle} description={props.description} image={withBase(props.cover)} canonicalPath={Astro.url.pathname}>
+  <article>
+    <header class="case-hero">
+      <a class="case-back" href={`${base}#work`}>← All projects</a>
+      <span class="case-kicker">{props.category}</span>
+      <h1>{props.title}</h1>
+      <div class="case-summary">
+        <p>{props.description}</p>
+        <div class="case-actions">
+          {props.liveUrl && <a class="button button-primary" href={props.liveUrl} target="_blank" rel="noopener">{props.liveLabel || 'View live'} <span>↗</span></a>}
+          <a class="button button-ghost" href={`${base}#contact`}>Start a conversation <span>↗</span></a>
+        </div>
+      </div>
+    </header>
+
+    <div class="case-cover" data-reveal>
+      <figure><img src={withBase(props.cover)} alt={props.coverAlt} decoding="async" /></figure>
+    </div>
+
+    <div class="case-body">
+      <div class="case-facts" data-reveal>
+        <div><small>Role</small><span>{props.role}</span></div>
+        <div><small>Status</small><span>{props.status}</span></div>
+        <div><small>Platform</small><span>{props.platform}</span></div>
+        <div><small>Stack</small><span>{props.stack.slice(0, 3).join(' / ')}</span></div>
+      </div>
+
+      {props.sections.map((section) => (
+        <section class="case-section" data-reveal>
+          <span>{section.label}</span>
+          <div>
+            <h2>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+      ))}
+
+      {props.gallery.length > 0 && (
+        <section class="case-section" data-reveal>
+          <span>Interface</span>
+          <div>
+            <h2>Inside the product</h2>
+            <div class="case-gallery">
+              {props.gallery.map((item) => (
+                <figure><img src={withBase(item.src)} alt={item.label} loading="lazy" decoding="async" /><figcaption>{item.label}</figcaption></figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+
+    <nav class="case-footer-nav" aria-label="Case study navigation">
+      <a href={`${base}#work`}>← Back to selected work</a>
+      <a href={profile.resume} target="_blank" rel="noopener">View résumé ↗</a>
+    </nav>
+  </article>
+</BaseLayout>

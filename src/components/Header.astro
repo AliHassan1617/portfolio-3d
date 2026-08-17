@@ -1,0 +1,62 @@
+---
+import { profile } from '../data/portfolio';
+const base = import.meta.env.BASE_URL;
+---
+
+<header class="site-header" id="site-header">
+  <a class="wordmark" href={base} aria-label="Ali Hassan, home">Ali.dev</a>
+  <a class="header-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+  <nav class="desktop-nav" aria-label="Primary navigation">
+    <a href={`${base}#about`} data-nav-link>About</a>
+    <a href={`${base}#experience`} data-nav-link>Experience</a>
+    <a href={`${base}#work`} data-nav-link>Work</a>
+    <a href={`${base}#contact`} data-nav-link>Contact</a>
+  </nav>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation menu">
+    <span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav aria-label="Mobile navigation">
+    <a href={`${base}#about`}>About</a>
+    <a href={`${base}#experience`}>Experience</a>
+    <a href={`${base}#work`}>Work</a>
+    <a href={`${base}#contact`}>Contact</a>
+    <a href={profile.resume} target="_blank" rel="noopener">Résumé ↗</a>
+  </nav>
+  <a href={`mailto:${profile.email}`}>{profile.email}</a>
+</div>
+
+<aside class="perimeter-socials" aria-label="Social links">
+  <a href={profile.github} target="_blank" rel="noopener" aria-label="GitHub">GH</a>
+  <a href={profile.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">in</a>
+  <a href={`mailto:${profile.email}`} aria-label="Email">@</a>
+</aside>
+
+<a class="perimeter-resume" href={profile.resume} target="_blank" rel="noopener">Résumé <span aria-hidden="true">▧</span></a>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+  const setMenu = (open: boolean) => {
+    toggle?.setAttribute('aria-expanded', String(open));
+    toggle?.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    menu?.setAttribute('aria-hidden', String(!open));
+    document.body.classList.toggle('menu-open', open);
+  };
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+
+  if (location.pathname === import.meta.env.BASE_URL) {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]'));
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((link) => link.classList.toggle('active', link.hash === `#${entry.target.id}`));
+      });
+    }, { rootMargin: '-32% 0px -60% 0px' });
+    document.querySelectorAll<HTMLElement>('section[id]').forEach((section) => observer.observe(section));
+  }
+</script>

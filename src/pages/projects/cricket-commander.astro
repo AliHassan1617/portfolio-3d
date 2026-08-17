@@ -1,0 +1,31 @@
+---
+import CaseStudy from '../../components/CaseStudy.astro';
+
+const sections = [
+  {
+    label: '01 / Motivation',
+    title: 'Build the depth, not just the screen',
+    paragraphs: ['The goal was a cricket simulator with tactics, player data, tournament structure, and genuine online multiplayer. Instead of leaning on an existing game engine, the match simulation and multiplayer layer were built directly for the web.']
+  },
+  {
+    label: '02 / Build',
+    title: 'A custom engine and real multiplayer',
+    paragraphs: [
+      'The match engine models pace, spin, bounce, squad selection, role-specific statistics, tactical setup, quick matches, series, and an eight-team World Cup format.',
+      'PeerJS and WebRTC connect two players peer-to-peer without a dedicated game server. Capacitor packages the same codebase for Android, keeping the web and mobile builds aligned.'
+    ]
+  },
+  {
+    label: '03 / Status',
+    title: 'Working alpha, actively evolving',
+    paragraphs: ['Cricket Commander has working web and Android builds and remains in v0.1 alpha. It is an ongoing intersection of systems engineering, simulation design, multiplayer architecture, and game balancing.']
+  }
+];
+const gallery = [
+  { src: '/images/case-studies/cricket-commander/match-setup.png', label: 'Match setup' },
+  { src: '/images/case-studies/cricket-commander/squad-select.png', label: 'Squad selection' },
+  { src: '/images/case-studies/cricket-commander/team-select.png', label: 'Team selection' },
+  { src: '/images/case-studies/cricket-commander/main-menu.png', label: 'Main menu' }
+];
+---
+<CaseStudy title="Cricket Commander" category="Game / In development" description="A full cricket simulation with a custom match engine, tactical modes, peer-to-peer online multiplayer, and an Android build." cover="/images/mockups/cricketcommander.png" coverAlt="Cricket Commander main menu" stack={['React 19', 'TypeScript', 'PeerJS', 'WebRTC', 'Capacitor']} status="v0.1 Alpha" role="Game Design / Engineering" platform="Web + Android" sections={sections} gallery={gallery} />

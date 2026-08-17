@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import RobotScene from '../components/RobotScene.astro';
+import { capabilities, experience, metrics, profile, projects } from '../data/portfolio';
+const featuredProjects = projects.slice(0, 5);
+---
+
+<BaseLayout>
+  <div class="home-shell">
+    <RobotScene />
+
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="hero-left" data-reveal>
+        <p>Hello! I’m</p>
+        <h1 id="hero-title">Ali Hassan</h1>
+      </div>
+      <div class="hero-right" data-reveal>
+        <span>An</span>
+        <h2>AI Engineer<br />Full-Stack Developer</h2>
+      </div>
+      <div class="hero-proof" data-reveal>
+        <strong>120+</strong>
+        <span>websites designed,<br />developed or delivered</span>
+      </div>
+      <a class="hero-cta" href="#work">View selected work <span>↓</span></a>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="about-copy" data-reveal>
+        <p class="eyebrow">About me</p>
+        <h2 id="about-title">I turn ambitious ideas into reliable, business-ready digital products.</h2>
+        <p>I’m Ali Hassan, an AI engineer and full-stack developer focused on intelligent automation, production web platforms, and products that survive beyond the prototype.</p>
+        <p>I build AI systems at Salam Experts, run <a href="https://www.mizakii.com" target="_blank" rel="noopener">Mizakii</a> with 75+ browser tools, ship mobile applications, and deliver fast websites across Astro, Next.js, React, Flutter, and WordPress.</p>
+      </div>
+      <div class="about-metrics" data-reveal>
+        {metrics.map((metric) => (
+          <div><strong><span class="counter" data-target={metric.value}>0</span>{metric.suffix}</strong><small>{metric.label}</small></div>
+        ))}
+      </div>
+    </section>
+
+    <section class="what-i-do" id="what-i-do" aria-labelledby="what-title">
+      <div class="what-title" data-reveal>
+        <h2 id="what-title">W<span>HAT</span><br />I <span>DO</span></h2>
+      </div>
+      <article class="what-card" data-reveal>
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+        <p class="eyebrow">01 / Build, automate, ship</p>
+        <h3>AI &amp; Full-Stack Engineering</h3>
+        <h4>Intelligent products, automation, and scalable web platforms.</h4>
+        <p>I take products from architecture to production—combining AI workflows, modern web engineering, mobile apps, and practical automation that creates measurable business value.</p>
+      </article>
+    </section>
+
+    <section class="experience" id="experience" aria-labelledby="experience-title">
+      <div class="experience-head" data-reveal>
+        <p class="eyebrow">Career & capabilities</p>
+        <h2 id="experience-title">My career &<br /><em>experience</em></h2>
+      </div>
+      <div class="timeline" data-reveal>
+        <div class="timeline-glow" aria-hidden="true"></div>
+        {experience.map((item, index) => (
+          <article class="timeline-item">
+            <div class="timeline-role">
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <h3>{item.role}</h3>
+              <p>{item.company}</p>
+              <small>{item.location}</small>
+            </div>
+            <div class="timeline-year">
+              <strong>{index === 0 ? 'NOW' : item.period.match(/\d{4}/)?.[0]}</strong>
+              <span>{item.period}</span>
+            </div>
+            <p class="timeline-description">{item.description}</p>
+          </article>
+        ))}
+      </div>
+      <div class="capability-tape" aria-label="Core capabilities">
+        {[...capabilities, ...capabilities].map((capability) => <span>{capability.title}<i>✦</i></span>)}
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work-heading"><h2 id="work-title">My <em>Work</em></h2><span>Selected products / 01—05</span></div>
+      <div class="work-scroll" id="work-scroll">
+        <div class="work-sticky">
+          <div class="project-rail" id="project-rail">
+            {featuredProjects.map((project, index) => {
+              const href = project.caseStudy || project.link || `mailto:${profile.email}?subject=${encodeURIComponent(`Project enquiry: ${project.title}`)}`;
+              const external = Boolean(project.link && !project.caseStudy);
+              return (
+                <article class:list={['project-card', index % 2 ? 'project-card-down' : 'project-card-up']}>
+                  <div class="project-copy">
+                    <div class="project-title"><strong>{String(index + 1).padStart(2, '0')}</strong><h3>{project.title}</h3></div>
+                    <p class="project-category">{project.category}</p>
+                    <h4>Tools and features</h4>
+                    <p>{project.tags.join(', ')}</p>
+                    <p class="project-description">{project.description}</p>
+                  </div>
+                  <a class="project-image" href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-label={`Open ${project.title}`}>
+                    <img src={project.image} alt={`${project.title} project preview`} loading={index < 2 ? 'eager' : 'lazy'} decoding="async" />
+                    <span>View project ↗</span>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+          <div class="rail-counter"><span id="rail-current">01</span><i></i><span>05</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <a class="hire-button" href={`mailto:${profile.email}?subject=Let%27s%20build%20something`}>Hire me <span>→</span></a>
+      <h2 id="contact-title">Ali Hassan</h2>
+      <div class="contact-grid">
+        <div><small>Email</small><a href={`mailto:${profile.email}`}>{profile.email}</a><small>Location</small><p>{profile.location} / Remote</p></div>
+        <div><small>Social</small><a href={profile.github} target="_blank" rel="noopener">Github ↗</a><a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a><a href={profile.resume} target="_blank" rel="noopener">Résumé ↗</a></div>
+        <div><p>Designed and developed<br />for <em>Ali Hassan</em></p><small>AI Engineer & Full-Stack Developer</small><small>© {new Date().getFullYear()}</small></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const counters = document.querySelectorAll<HTMLElement>('.counter');
+    const counterObserver = new IntersectionObserver((entries) => entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const el = entry.target as HTMLElement;
+      const target = Number(el.dataset.target || 0);
+      const start = performance.now();
+      const tick = (now: number) => {
+        const ratio = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : Math.min((now - start) / 1100, 1);
+        el.textContent = Math.round(target * (1 - Math.pow(1 - ratio, 3))).toString();
+        if (ratio < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick); counterObserver.unobserve(el);
+    }), { threshold: .4 });
+    counters.forEach((counter) => counterObserver.observe(counter));
+
+    const workScroll = document.getElementById('work-scroll');
+    const rail = document.getElementById('project-rail');
+    const railCurrent = document.getElementById('rail-current');
+    const updateRail = () => {
+      if (!workScroll || !rail || innerWidth < 900) return;
+      const rect = workScroll.getBoundingClientRect();
+      const scrollable = workScroll.offsetHeight - innerHeight;
+      const ratio = Math.min(Math.max(-rect.top / Math.max(scrollable, 1), 0), 1);
+      const maxShift = Math.max(rail.scrollWidth - innerWidth + innerWidth * .15, 0);
+      rail.style.transform = `translate3d(${-ratio * maxShift}px,0,0)`;
+      if (railCurrent) railCurrent.textContent = String(Math.min(5, Math.floor(ratio * 4) + 1)).padStart(2, '0');
+    };
+    addEventListener('scroll', updateRail, { passive: true }); addEventListener('resize', updateRail); updateRail();
+  </script>
+</BaseLayout>

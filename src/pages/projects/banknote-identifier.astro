@@ -1,0 +1,26 @@
+---
+import CaseStudy from '../../components/CaseStudy.astro';
+
+const sections = [
+  {
+    label: '01 / Problem',
+    title: 'Identification takes real expertise',
+    paragraphs: ['Currency collecting is a deep hobby. Identifying an unfamiliar banknote - its country, series, denomination, year, and context - normally means reference books or specialist forums. The product goal was to put that expertise behind a camera.']
+  },
+  {
+    label: '02 / Build',
+    title: 'Camera to catalogue, end to end',
+    paragraphs: [
+      'The Flutter camera pipeline feeds imagery into Firebase AI for identification and context. Recognized banknotes can be saved into a personal scrapbook with rarity and progress tracking, turning the app into a collection tool instead of a one-time lookup.',
+      'The production shell includes Firebase authentication, Google Play Billing, rewarded AdMob placements, Crashlytics monitoring, and the full Play Store release workflow.'
+    ]
+  },
+  {
+    label: '03 / Outcome',
+    title: 'Shipped and live',
+    paragraphs: ['Banknote Identifier is a production Android application published on Google Play. Ali built the camera and AI pipeline, Firebase services, monetization integration, and release process.']
+  }
+];
+const gallery = [1,2,3,4,5].map((number) => ({ src: `/images/case-studies/banknote-identifier/screenshot_${number}.png`, label: ['Scan any banknote', 'AI-powered identification', 'Country, year and rarity', 'Personal archive', 'Rare find tracking'][number - 1] }));
+---
+<CaseStudy title="Banknote Identifier" category="Mobile / AI / Google Play" description="Point a camera at a historical banknote and AI identifies its country, series, denomination, and story - a production app built for collectors." cover="/images/case-studies/banknote-identifier/feature_graphic.png" coverAlt="Banknote Identifier application feature graphic" stack={['Flutter', 'Dart', 'Firebase AI', 'Play Billing', 'AdMob']} status="Shipped on Google Play" role="Product / Mobile / AI Engineering" platform="Android" sections={sections} gallery={gallery} liveUrl="https://play.google.com/store/apps/details?id=com.mizakii.numismatist" liveLabel="View on Google Play" />

@@ -1,0 +1,231 @@
+<div class="scene-track" aria-hidden="true">
+  <div class="scene-sticky">
+    <div class="scene-frame" id="scene-frame">
+      <div class="character-rim"></div>
+      <div class="character-hover"></div>
+      <div class="scene-fallback" id="scene-fallback"><img src={`${import.meta.env.BASE_URL}images/portrait.png`} alt="" /></div>
+    </div>
+  </div>
+</div>
+
+<div class="loader" id="site-loader" role="status" aria-live="polite">
+  <div class="loader-name">ALI HASSAN</div>
+  <div class="loader-line"><span id="loader-bar"></span></div>
+  <div class="loader-meta"><span>Loading character</span><b id="loader-value">0%</b></div>
+</div>
+
+<script>
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
+  import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+
+  const frame = document.getElementById('scene-frame');
+  const fallback = document.getElementById('scene-fallback');
+  const loader = document.getElementById('site-loader');
+  const loaderBar = document.getElementById('loader-bar') as HTMLElement | null;
+  const loaderValue = document.getElementById('loader-value');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const mobile = matchMedia('(pointer: coarse)').matches || innerWidth < 720;
+  let shownProgress = 0;
+  let progressTimer = 0;
+
+  const setShownProgress = (value: number) => {
+    shownProgress = Math.max(shownProgress, Math.min(value, 100));
+    if (loaderBar) loaderBar.style.transform = `scaleX(${shownProgress / 100})`;
+    if (loaderValue) loaderValue.textContent = `${Math.round(shownProgress)}%`;
+  };
+  const finishLoader = () => {
+    clearInterval(progressTimer); setShownProgress(100);
+    setTimeout(() => { loader?.classList.add('is-complete'); sessionStorage.setItem('ali-intro-seen', '1'); }, 220);
+  };
+  if (sessionStorage.getItem('ali-intro-seen')) loader?.classList.add('is-skipped');
+  else progressTimer = window.setInterval(() => setShownProgress(Math.min(90, shownProgress + Math.max(1, (90 - shownProgress) * .08))), 70);
+
+  const showFallback = () => {
+    fallback?.classList.add('is-visible');
+    finishLoader();
+  };
+
+  const decryptCharacter = async () => {
+    const response = await fetch('/models/character.enc');
+    if (!response.ok) throw new Error(`Character request failed: ${response.status}`);
+    const encrypted = await response.arrayBuffer();
+    const password = new TextEncoder().encode('Character3D#@');
+    const hash = await crypto.subtle.digest('SHA-256', password);
+    const key = await crypto.subtle.importKey('raw', hash.slice(0, 32), { name: 'AES-CBC' }, false, ['decrypt']);
+    return crypto.subtle.decrypt({ name: 'AES-CBC', iv: new Uint8Array(encrypted.slice(0, 16)) }, key, encrypted.slice(16));
+  };
+
+  if (!frame || reduced || saveData || mobile) showFallback();
+  else {
+    const scene = new THREE.Scene();
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: devicePixelRatio < 2, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.domElement.id = 'character-canvas';
+    frame.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(14.5, 1, .1, 1000);
+    // Same lens as the reference, with a little more breathing room in the hero.
+    camera.position.set(0, 13.1, 27.2);
+    camera.zoom = 1;
+    camera.updateProjectionMatrix();
+
+    const directional = new THREE.DirectionalLight(0xc7a9ff, 1);
+    directional.position.set(-.47, -.32, -1);
+    scene.add(directional);
+    const point = new THREE.PointLight(0xc2a4ff, 0, 100, 3);
+    point.position.set(3, 12, 4);
+    scene.add(point);
+
+    new RGBELoader().load('/models/char_enviorment.hdr', (texture) => {
+      texture.mapping = THREE.EquirectangularReflectionMapping;
+      scene.environment = texture;
+      scene.environmentIntensity = .64;
+    });
+
+    const gltfLoader = new GLTFLoader();
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('/draco/');
+    gltfLoader.setDRACOLoader(draco);
+    const clock = new THREE.Clock();
+    let character: THREE.Object3D | null = null;
+    let head: THREE.Object3D | null = null;
+    let neck: THREE.Object3D | null = null;
+    let mixer: THREE.AnimationMixer | null = null;
+    let screenLight: THREE.Mesh | null = null;
+    let monitor: THREE.Mesh | null = null;
+    let monitorHome: THREE.Vector3 | null = null;
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+    let raf = 0, running = true;
+
+    const resize = () => {
+      const rect = frame.getBoundingClientRect();
+      renderer.setSize(rect.width, rect.height, false);
+      camera.aspect = rect.width / Math.max(rect.height, 1);
+      camera.updateProjectionMatrix();
+    };
+    const resizeObserver = new ResizeObserver(resize); resizeObserver.observe(frame); resize();
+
+    const pointerMove = (event: PointerEvent) => {
+      targetX = (event.clientX / innerWidth) * 2 - 1;
+      targetY = -(event.clientY / innerHeight) * 2 + 1;
+    };
+    (window as Window & { __setCharacterPointer?: (x: number, y: number) => void }).__setCharacterPointer = (x, y) => { targetX = x; targetY = y; };
+    addEventListener('pointermove', pointerMove, { passive: true });
+
+    const playClip = (name: string, loop = true) => {
+      if (!mixer) return;
+      const clip = THREE.AnimationClip.findByName((mixer.getRoot() as THREE.Object3D).animations || [], name);
+      if (!clip) return;
+      const action = mixer.clipAction(clip);
+      if (!loop) { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
+      action.play();
+    };
+
+    decryptCharacter()
+      .then((buffer) => {
+        setShownProgress(94);
+        const url = URL.createObjectURL(new Blob([buffer]));
+        gltfLoader.load(url, async (gltf) => {
+          URL.revokeObjectURL(url);
+          character = gltf.scene;
+          character.animations = gltf.animations;
+          character.children.forEach((object) => {
+            if (object.name === 'Plane004') {
+              object.children.forEach((child) => {
+                const mesh = child as THREE.Mesh;
+                if (mesh.isMesh && mesh.material && !Array.isArray(mesh.material)) {
+                  mesh.material.transparent = true;
+                  mesh.material.opacity = 0;
+                  if (mesh.material.name === 'Material.027' && 'color' in mesh.material) {
+                    (mesh.material as THREE.MeshStandardMaterial).color.set('#ffffff');
+                    monitor = mesh;
+                    monitorHome = mesh.position.clone();
+                  }
+                }
+              });
+            }
+          });
+          character.traverse((child) => {
+            const mesh = child as THREE.Mesh;
+            if (mesh.isMesh) { mesh.castShadow = false; mesh.receiveShadow = false; mesh.frustumCulled = true; }
+          });
+          character.getObjectByName('footR')?.position.setY(3.36);
+          character.getObjectByName('footL')?.position.setY(3.36);
+          head = character.getObjectByName('spine006') || null;
+          neck = character.getObjectByName('spine005') || null;
+          screenLight = character.getObjectByName('screenlight') as THREE.Mesh | null;
+          if (screenLight && !Array.isArray(screenLight.material)) {
+            screenLight.material.transparent = true;
+            screenLight.material.opacity = 0;
+          }
+          mixer = new THREE.AnimationMixer(character);
+          scene.add(character);
+          await renderer.compileAsync(character, camera, scene);
+          for (const clipName of ['introAnimation', 'key1', 'key2', 'key5', 'key6', 'typing', 'Blink']) playClip(clipName, clipName !== 'introAnimation');
+          frame.classList.add('character-loaded');
+          finishLoader();
+        }, (event) => { if (event.total) setShownProgress(90 + (event.loaded / event.total) * 8); }, showFallback);
+      })
+      .catch(showFallback);
+
+    const animate = () => {
+      raf = requestAnimationFrame(animate);
+      if (!running) return;
+      const viewport = Math.max(innerHeight, 1);
+      const heroProgress = THREE.MathUtils.clamp(scrollY / viewport, 0, 1);
+      const workProgress = THREE.MathUtils.smoothstep(scrollY / viewport, 1.22, 2.05);
+      currentX = THREE.MathUtils.lerp(currentX, targetX, .1);
+      currentY = THREE.MathUtils.lerp(currentY, targetY, .1);
+      mixer?.update(clock.getDelta());
+      if (head) {
+        if (heroProgress < .22) {
+          // These signs match the model's bone orientation: the face turns toward the pointer.
+          head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, currentX * Math.PI / 6, .12);
+          const vertical = THREE.MathUtils.clamp(currentY, -.3, .4);
+          head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, -vertical - .26, .08);
+        } else {
+          head.rotation.x = THREE.MathUtils.lerp(head.rotation.x, -.4, .035);
+          head.rotation.y = THREE.MathUtils.lerp(head.rotation.y, -.3, .035);
+        }
+        frame.dataset.headY = head.rotation.y.toFixed(4);
+        frame.dataset.pointerX = currentX.toFixed(4);
+      }
+      if (character) {
+        character.rotation.y = THREE.MathUtils.lerp(THREE.MathUtils.lerp(0, .7, heroProgress), .92, workProgress);
+        character.rotation.x = THREE.MathUtils.lerp(0, .12, workProgress);
+        camera.position.z = THREE.MathUtils.lerp(THREE.MathUtils.lerp(27.2, 24.8, heroProgress), 75, workProgress);
+        camera.position.y = THREE.MathUtils.lerp(13.1, 8.4, workProgress);
+        const frameX = THREE.MathUtils.lerp(-heroProgress * 25, -12, workProgress);
+        frame.style.transform = `translate3d(${frameX}%,0,0)`;
+        if (neck) neck.rotation.x = THREE.MathUtils.lerp(neck.rotation.x, .6 * workProgress, .18);
+        if (monitor && monitorHome && !Array.isArray(monitor.material)) {
+          monitor.position.y = THREE.MathUtils.lerp(monitorHome.y - 10, monitorHome.y, workProgress);
+          monitor.position.z = THREE.MathUtils.lerp(monitorHome.z + 2, monitorHome.z, workProgress);
+          monitor.material.opacity = THREE.MathUtils.smoothstep(workProgress, .34, .55);
+        }
+        if (screenLight && !Array.isArray(screenLight.material)) {
+          const material = screenLight.material as THREE.MeshStandardMaterial;
+          material.opacity = THREE.MathUtils.smoothstep(workProgress, .58, .8);
+          if ('emissiveIntensity' in material) material.emissiveIntensity = 2 + Math.sin(performance.now() * .01) * .8;
+          point.intensity = material.opacity * 15;
+        }
+        const rim = frame.querySelector<HTMLElement>('.character-rim');
+        if (rim) rim.style.opacity = String(.82 * (1 - workProgress));
+      }
+      renderer.render(scene, camera);
+    };
+    raf = requestAnimationFrame(animate);
+    const visibility = () => { running = !document.hidden; };
+    document.addEventListener('visibilitychange', visibility);
+    addEventListener('pagehide', () => {
+      cancelAnimationFrame(raf); resizeObserver.disconnect(); removeEventListener('pointermove', pointerMove);
+      document.removeEventListener('visibilitychange', visibility); draco.dispose(); renderer.dispose();
+    }, { once: true });
+  }
+</script>

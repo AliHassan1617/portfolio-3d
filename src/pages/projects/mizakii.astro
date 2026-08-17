@@ -1,0 +1,32 @@
+---
+import CaseStudy from '../../components/CaseStudy.astro';
+
+const sections = [
+  {
+    label: '01 / Problem',
+    title: 'Every free tool site feels like a trap',
+    paragraphs: ['Compressing an image or formatting JSON should not require an account, a wall of pop-ups, or an opaque upload pipeline. Mizakii began with a simple product rule: open a tool, use it, close the tab - nothing else required.']
+  },
+  {
+    label: '02 / Build',
+    title: '75+ tools, one fast product',
+    paragraphs: [
+      'Mizakii runs on Next.js 16 with the App Router and covers developer utilities, image processing, OCR, invoice generation, QR and barcode creation, and other everyday browser tasks.',
+      'Heavier work runs client-side or through focused serverless functions. A publishing and SEO layer adds sitemaps, IndexNow submission, structured metadata, and generated social images so individual tools can be discovered as well as used.'
+    ]
+  },
+  {
+    label: '03 / Outcome',
+    title: 'Live, indexed, and growing',
+    paragraphs: ['Mizakii is live, actively maintained, and represents Ali’s end-to-end product approach: identify a practical need, design the experience, engineer the system, ship it, and keep improving it in production.']
+  }
+];
+const gallery = [
+  { src: '/images/case-studies/mizakii/json-formatter.png', label: 'JSON Formatter' },
+  { src: '/images/case-studies/mizakii/image-compressor.png', label: 'Image Compressor' },
+  { src: '/images/case-studies/mizakii/image-to-text.png', label: 'Image to Text (OCR)' },
+  { src: '/images/case-studies/mizakii/invoice-generator.png', label: 'Invoice Generator' },
+  { src: '/images/case-studies/mizakii/qr-generator.png', label: 'QR Code Generator' }
+];
+---
+<CaseStudy title="Mizakii" category="SaaS / Personal Product" description="A free browser-tools platform with 75+ utilities, no accounts, and a complete SEO and publishing system behind it - designed, built, and shipped solo." cover="/images/mockups/mizakii.png" coverAlt="Mizakii browser-tools platform" stack={['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS 4', 'Vercel']} status="Live and maintained" role="Product design / Engineering / SEO" platform="Web" sections={sections} gallery={gallery} liveUrl="https://www.mizakii.com" liveLabel="Visit Mizakii" />

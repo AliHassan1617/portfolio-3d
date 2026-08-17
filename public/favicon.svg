@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0d1f2d"/>
+    </linearGradient>
+    <linearGradient id="text-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+    <linearGradient id="border-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Subtle border -->
+  <rect x="10" y="10" width="492" height="492" rx="90" fill="none"
+        stroke="url(#border-grad)" stroke-width="10"/>
+
+  <!-- "AH" monogram, centered -->
+  <text
+    x="256" y="355"
+    font-family="'Arial Black', 'Impact', 'Arial', sans-serif"
+    font-weight="900"
+    font-size="248"
+    fill="url(#text-grad)"
+    text-anchor="middle"
+    letter-spacing="-8"
+  >AH</text>
+
+  <!-- Underline bar -->
+  <rect x="120" y="385" width="272" height="10" rx="5" fill="url(#text-grad)" opacity="0.5"/>
+</svg>

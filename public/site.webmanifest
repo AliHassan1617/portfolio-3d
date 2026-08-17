@@ -1,0 +1,12 @@
+{
+  "name": "Ali Hassan - AI Engineer & Full-Stack Developer",
+  "short_name": "Ali Hassan",
+  "description": "AI engineer, full-stack developer, and builder of production web and mobile products.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050707",
+  "theme_color": "#050707",
+  "icons": [
+    { "src": "/favicon-48x48.png", "sizes": "48x48", "type": "image/png" }
+  ]
+}
